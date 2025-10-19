@@ -1,17 +1,18 @@
 services:
   web:
-    build: ./web
-    ports:
-      - "5000:5000"
-    volumes:
-      - ./web:/code          # mount source for hot-reload
+    build:
+      context: ./web
+      dockerfile: Dockerfile       # prod multi-stage
+    expose:                        # no direct port to host
+      - "5000"
     environment:
-      - VISITOR=Compose
+      - VISITOR=ProdUser
   nginx:
     image: nginx:alpine
     ports:
       - "80:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/static:/code/static:ro
     depends_on:
       - web
